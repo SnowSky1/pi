@@ -469,6 +469,41 @@ describe("Markdown component", () => {
 			assert.ok(allText.includes("Install"), "Should contain 'Install'");
 		});
 
+		it("should not emit SGR resets for wrapped cells with a plain theme", () => {
+			const plain = (text: string) => text;
+			const plainTheme: MarkdownTheme = {
+				heading: plain,
+				link: plain,
+				linkUrl: plain,
+				code: plain,
+				codeBlock: plain,
+				codeBlockBorder: plain,
+				quote: plain,
+				quoteBorder: plain,
+				hr: plain,
+				listBullet: plain,
+				bold: plain,
+				italic: plain,
+				strikethrough: plain,
+				underline: plain,
+			};
+			const markdown = new Markdown(
+				`| Name | Result | Detail |
+| --- | --- | --- |
+| formatter | passed | a long table value that must wrap |`,
+				0,
+				0,
+				plainTheme,
+			);
+
+			const output = markdown.render(34).join("\n");
+
+			assert.ok(output.includes("formatter"));
+			assert.ok(output.includes("must"));
+			assert.ok(output.includes("wrap"));
+			assert.ok(!output.includes("\x1b["), `Plain table output should not contain SGR sequences: ${output}`);
+		});
+
 		it("should not leak wrapped link styles into table borders or plain cells", async () => {
 			const source = `| Link | Plain |
 | --- | --- |
